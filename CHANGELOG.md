@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines, and [release-please](https://github.com/googleapis/release-please) for how releases are generated.
 
+## [0.14.6](https://github.com/bibulle/myCalibreServer/compare/v0.14.5...v0.14.6) (2026-12-12)
+
+
+### Bug Fixes
+
+* **api:** reduce HTTP error log noise and stop leaking tokens in logs ([90db42e](https://github.com/bibulle/myCalibreServer/commit/90db42e527868c29777065a37177f77c47e15c1f))
+* **api:** reduce HTTP error log noise and stop leaking tokens in logs ([7665bee](https://github.com/bibulle/myCalibreServer/commit/7665bee82101994fd711c77a5b41c09d8f76a7ae))
+
 ## [0.14.5](https://github.com/bibulle/myCalibreServer/compare/v0.14.4...v0.14.5) (2026-10-11)
 
 
