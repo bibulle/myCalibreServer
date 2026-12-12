@@ -72,6 +72,8 @@ npm run start:frontend
 
 The Docker image also sets `MALLOC_ARENA_MAX=2` (limits glibc memory fragmentation caused by the libvips threads, as recommended by sharp) and `LOG_LEVEL=LOG`; both can be overridden in the deployment (e.g. `LOG_LEVEL=DEBUG` to troubleshoot).
 
+**HTTP error logging** (global `HttpExceptionFilter`): `5xx` errors are logged at `error` level with their stack trace; `404` (mostly bots probing paths such as `/.env` or `/.git/config`) at `debug` level, so they only show with `LOG_LEVEL=DEBUG`; other `4xx` as a single `warn` line without stack trace. Sensitive query parameters (`id_token`, `access_token`, `refresh_token`, `token`, `code`, `password`, `secret`) are replaced by `[REDACTED]` in the logs, and a rejected Google ID token is logged without its decoded payload (name, email).
+
 `GET /api/health` answers with the status of each dependency: `calibreStatus`, `cacheStatus` and `mongoStatus` (`OK` or `KO : <reason>`). The API keeps running while MongoDB is unreachable (user-related requests fail until it is back, the connection is retried automatically).
 
 The API never stores a session for requests that don't use one (authentication is JWT-based): probes and anonymous clients no longer accumulate sessions in memory.

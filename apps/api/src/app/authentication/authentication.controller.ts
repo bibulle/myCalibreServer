@@ -35,7 +35,8 @@ export class AuthenticationController {
         connectedUser = u;
       })
       .catch((r) => {
-        this.logger.warn(r);
+        // No/invalid bearer is the normal case for a first login (no account to link)
+        this.logger.debug(`No connected user to link: ${r instanceof Error ? r.message : r}`);
         connectedUser = undefined;
       });
 
@@ -150,7 +151,8 @@ export class AuthenticationController {
         connectedUser = u;
       })
       .catch((r) => {
-        this.logger.warn(r);
+        // No/invalid bearer is the normal case for a first login (no account to link)
+        this.logger.debug(`No connected user to link: ${r instanceof Error ? r.message : r}`);
         connectedUser = undefined;
       });
 
