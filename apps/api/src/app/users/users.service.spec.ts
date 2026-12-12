@@ -992,11 +992,12 @@ describe('UsersService', () => {
       expect(result.id).toBe('user123');
     });
 
-    it('should throw when there is no authorization header', async () => {
-      // Note: `request.headers` being a (truthy) empty object means the code still tries to
-      // read/split the missing `authorization` value instead of hitting the intended "No token"
-      // guard - this documents that pre-existing behavior rather than the intended message.
-      await expect(service.getBearerUser(buildRequest())).rejects.toThrow(TypeError);
+    it('should throw "No token" when there is no authorization header', async () => {
+      await expect(service.getBearerUser(buildRequest())).rejects.toThrow('No token');
+    });
+
+    it('should throw "No token" when the request has no headers at all', async () => {
+      await expect(service.getBearerUser({} as any)).rejects.toThrow('No token');
     });
 
     it('should throw when the authorization header has the wrong shape', async () => {

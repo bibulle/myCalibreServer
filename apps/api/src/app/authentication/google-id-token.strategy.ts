@@ -6,7 +6,7 @@ import { Strategy } from 'passport-custom';
 import { OAuth2Client } from 'google-auth-library';
 import { UsersService } from '../users/users.service';
 
-class RealGoogleIdTokenStrategy extends PassportStrategy(Strategy, 'google-id-token') {
+export class RealGoogleIdTokenStrategy extends PassportStrategy(Strategy, 'google-id-token') {
   readonly logger = new Logger(RealGoogleIdTokenStrategy.name);
 
   private readonly _oauthClient: OAuth2Client;
@@ -17,6 +17,16 @@ class RealGoogleIdTokenStrategy extends PassportStrategy(Strategy, 'google-id-to
   ) {
     super();
     this._oauthClient = new OAuth2Client(this._clientID);
+  }
+
+  /**
+   * Error message without what google-auth-library appends after the first colon:
+   * the decoded payload ("Token used too late, ...: {...}") or the token itself
+   * ("Wrong number of segments in token: <token>")
+   */
+  static safeReason(err: unknown): string {
+    const message = err instanceof Error ? err.message : String(err);
+    return message.split(':')[0].trim();
   }
 
   async validate(req: any): Promise<any> {
@@ -66,7 +76,9 @@ class RealGoogleIdTokenStrategy extends PassportStrategy(Strategy, 'google-id-to
         return newUser;
       }
     } catch (err) {
-      this.logger.error(err);
+      // An expired/invalid token is a client error, not a server failure: one line, and never
+      // the decoded payload (google-auth-library appends it to the message, with name and email)
+      this.logger.warn(`Google ID token rejected: ${RealGoogleIdTokenStrategy.safeReason(err)}`);
       throw new UnauthorizedException('unauthorized');
     }
   }

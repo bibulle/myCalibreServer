@@ -582,8 +582,8 @@ export class UsersService {
    */
   async getBearerUser(request: Request): Promise<User> {
     let token: string;
-    if (request.headers || request.headers['authorization']) {
-      const authorization: string = request.headers['authorization'];
+    const authorization = request.headers?.['authorization'];
+    if (typeof authorization === 'string') {
       // if (typeof request.headers.authorization === "string") {
       //   authorization = request.headers.authorization;
       // }

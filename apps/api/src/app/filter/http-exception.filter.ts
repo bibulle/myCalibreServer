@@ -15,16 +15,40 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     const logPayload = {
       method: request.method,
-      path: request.url,
       statusCode: status,
       ...payload,
+      // NestJS 404 messages embed the URL ("Cannot GET /...?id_token=..."): redact both
+      message: HttpExceptionFilter.redactUrl(payload.message),
+      path: HttpExceptionFilter.redactUrl(request.url),
     };
+    const logMessage = JSON.stringify(logPayload);
 
-    const stack = exception instanceof Error ? exception.stack : undefined;
-    this.logger.error(JSON.stringify(logPayload), stack);
+    if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
+      // Server-side bug: keep full details
+      const stack = exception instanceof Error ? exception.stack : undefined;
+      this.logger.error(logMessage, stack);
+    } else if (status === HttpStatus.NOT_FOUND) {
+      // Mostly bots probing random paths (/.env, /.git/config...): hidden at the default log level
+      this.logger.debug(logMessage);
+    } else {
+      // Client error: one line, no stack trace
+      this.logger.warn(logMessage);
+    }
 
     response.status(status).json(payload);
   }
+
+  /**
+   * Mask sensitive query parameters (tokens, codes, passwords) so they never reach the logs
+   */
+  static redactUrl(url: string | undefined): string | undefined {
+    if (!url) {
+      return url;
+    }
+    return url.replace(HttpExceptionFilter.SENSITIVE_QUERY_PARAM, '$1=[REDACTED]');
+  }
+
+  private static readonly SENSITIVE_QUERY_PARAM = /([?&](?:id_token|access_token|refresh_token|token|code|password|secret))=[^&#]*/gi;
 
   private buildPayload(exception: unknown, request: Request, status: number, timestamp: string) {
     const path = request.url;
